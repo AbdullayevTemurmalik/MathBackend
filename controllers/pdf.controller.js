@@ -93,8 +93,25 @@ const getPdfById = async (req, res) => {
   }
 };
 
+//  ----------------Delete PDF-----------------
+const deletePdf = async (req, res) => {
+  try {
+    const pdf = await Pdf.findByIdAndDelete(req.params.id);
+    if (!pdf) return res.status(404).json({ success: false, message: "Topilmadi" });
+    
+    if (pdf.file_path && fs.existsSync(pdf.file_path)) {
+      fs.unlinkSync(pdf.file_path);
+    }
+    
+    res.json({ success: true, message: "PDF muvaffaqiyatli o'chirildi" });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Ichki server xatoligi" });
+  }
+};
+
 module.exports = {
   uploadPdf,
   getPdfs,
   getPdfById,
+  deletePdf,
 };

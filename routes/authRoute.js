@@ -1,6 +1,7 @@
 const express = require("express");
 const authRoute = express.Router();
-const { register, login } = require("../controllers/auth.controller");
+const { register, login, getUsers, deleteUser } = require("../controllers/auth.controller");
+const { authMiddleware, adminMiddleware } = require("../middlewares/authMiddleware");
 
 const {
   registerValidationSchema,
@@ -10,6 +11,7 @@ const {
 const validationSchema = (Schema) => (req, res, next) => {
   const result = Schema.validate(req.body);
   if (result.error) {
+    console.log("❌ Validation error:", result.error.details[0].message);
     return res.status(400).json({
       success: false,
       message: result.error.details[0].message,
@@ -97,5 +99,7 @@ authRoute.post("/register", validationSchema(registerValidationSchema), register
  *         description: Xato
  */
 authRoute.post("/login", validationSchema(loginValidationSchema), login);
+authRoute.get("/users", authMiddleware, adminMiddleware, getUsers);
+authRoute.delete("/users/:id", authMiddleware, adminMiddleware, deleteUser);
 
 module.exports = { authRoute };

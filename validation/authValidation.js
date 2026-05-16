@@ -9,8 +9,8 @@ const registerValidationSchema = joi.object({
 });
 
 const loginValidationSchema = joi.object({
-  phone: joi.string(),
-  username: joi.string(),
+  phone: joi.string().allow(''),
+  username: joi.string().allow(''),
   password: joi.string().required(),
 }).or("phone", "username");
 

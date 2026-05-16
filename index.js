@@ -61,9 +61,14 @@ async function connectToDB() {
     await connect(process.env.MONGO_URL);
     console.log("MongoDB is connected!");
 
-    // Admin bormi tekshirish
-    const adminExists = await User.findOne({ username: "admin" });
-    if (!adminExists) {
+    // Admin bormi tekshirish va roli noto'g'ri bo'lsa to'g'irlash
+    let adminUser = await User.findOneAndUpdate(
+      { username: "admin" },
+      { $set: { role: "admin" } },
+      { new: true }
+    );
+    
+    if (!adminUser) {
       const hashedPassword = await bcrypt.hash("admin123", 10);
       await User.create({
         first_name: "Admin",
@@ -73,6 +78,8 @@ async function connectToDB() {
         role: "admin",
       });
       console.log("👑 Default admin yaratildi: admin / admin123");
+    } else {
+      console.log("👑 Admin tekshirildi va roli 'admin' ekanligi tasdiqlandi");
     }
   } catch (error) {
     console.error("MongoDB connection failed", error.message);

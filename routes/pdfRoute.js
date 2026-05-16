@@ -2,7 +2,7 @@ const express = require("express");
 const pdfRoute = express.Router();
 const multer = require("multer");
 const path = require("path");
-const { uploadPdf, getPdfs, getPdfById } = require("../controllers/pdf.controller");
+const { uploadPdf, getPdfs, getPdfById, deletePdf } = require("../controllers/pdf.controller");
 const { authMiddleware, adminMiddleware } = require("../middlewares/authMiddleware");
 
 // Multer storage
@@ -77,5 +77,6 @@ pdfRoute.get("/all", getPdfs);
  *         description: PDF
  */
 pdfRoute.get("/:id", getPdfById);
+pdfRoute.delete("/:id", authMiddleware, adminMiddleware, deletePdf);
 
 module.exports = { pdfRoute };
